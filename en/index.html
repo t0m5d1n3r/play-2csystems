@@ -88,12 +88,13 @@ button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:2px so
     <label for="land">Your country</label>
     <select id="land"><option value="">Please choose</option></select>
     <h3>Country Cup</h3>
-    <p class="note">Best scores of all players from a country, added up.</p>
+    <p class="note">Top 100 players of each country, added up.</p>
     <ol id="cup"></ol>
     <h3>Daily Challenge today</h3>
     <ol id="day"></ol>
     <p class="note" id="dbnote"></p>
     <p class="note">Only your country and score are saved, no name.</p>
+    <button id="rankdel" type="button" hidden>Delete my entry</button>
     <button id="copy" type="button">Copy result</button>
   </div>
 </div>
@@ -642,10 +643,46 @@ function midgameGate(){if(!CG.on||offered||CG.playT<120||performance.now()-CG.la
   CG.lastMid=performance.now();hold=false;CG.ad('midgame',adMute,()=>{adUnmute();restartRun()});return true}
 function reviveVideo(){CG.ad('rewarded',adMute,ok=>{adUnmute();if(ok)revive();else{offerNow=!!(store.coins>=REVC);adMsg='No video available right now, sorry!';adMsgT=3}})}
 function reviveCoins(){if(store.coins<REVC)return;store.coins-=REVC;save();renderSkins();revive()}
-const countries=['Egypt','Australia','Brazil','China','Germany','France','United Kingdom','India','Indonesia','Italy','Japan','Kenya','Morocco','Mexico','Nigeria','Austria','Philippines','Saudi Arabia','Switzerland','Spain','South Africa','South Korea','Turkey','USA','Vietnam','Other country'];
+// Rangliste: eigener Server (Cloudflare Worker, siehe goat2027/rangliste/). Leer = nur Artifact-Datenbank.
+const RANK_API='https://goat-rangliste.twocgames.workers.dev';
+const COUNTRIES=[['EG','Egypt'],['AR','Argentina'],['AU','Australia'],['BD','Bangladesh'],['BR','Brazil'],['CN','China'],['DE','Germany'],['FR','France'],['GB','United Kingdom'],['HK','Hong Kong'],['IN','India'],['ID','Indonesia'],['IT','Italy'],['JP','Japan'],['CA','Canada'],['KE','Kenya'],['MY','Malaysia'],['MA','Morocco'],['MX','Mexico'],['NL','Netherlands'],['NG','Nigeria'],['AT','Austria'],['PK','Pakistan'],['PH','Philippines'],['PL','Poland'],['SA','Saudi Arabia'],['CH','Switzerland'],['SG','Singapore'],['ES','Spain'],['ZA','South Africa'],['KR','South Korea'],['TW','Taiwan'],['TH','Thailand'],['TR','Turkey'],['US','USA'],['VN','Vietnam'],['XX','Other country']];
+const CCN=Object.fromEntries(COUNTRIES),N2CC=Object.fromEntries(COUNTRIES.map(([c,n])=>[n,c]));
+const cName=c=>CCN[c]||CCN[N2CC[c]]||String(c||'');
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let db=null,uid=null,rows=[],dbState='wait',lastPushed='',writeChain=Promise.resolve();
+let srv=!!RANK_API,board=null,boardT=-1e9,pushTimer=0;
 async function initDb(){
+  if(store.country&&!CCN[store.country]){store.country=N2CC[store.country]||'';save()}
+  if(!store.uid){store.uid=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join('')+Date.now().toString(36);save()}
+  if(srv){pushScore();return}
+  initArtifactDb();
+}
+async function fetchBoard(){
+  if(!srv||performance.now()-boardT<30000)return;boardT=performance.now();
+  try{const r=await fetch(RANK_API+'/board',{cache:'no-store'});if(!r.ok)throw 0;board=await r.json();dbState='on'}
+  catch(e){if(!board){dbState='net';boardT=-1e9;if(window.claude&&window.claude.use){srv=false;initArtifactDb();return}}}
+  renderBoard();
+}
+function pushScore(){
+  if(!srv)return pushArtifact();
+  if(!store.country||!store.uid)return;
+  const t=today(),dd=store.daily&&store.daily.date===t;
+  const doc={uid:store.uid,cc:store.country,best:store.best||0,et:store.bestEt||0,dDate:dd?t:'',dBest:dd?store.daily.best:0};
+  const key=JSON.stringify(doc);if(key===store.rankSent)return;
+  clearTimeout(pushTimer);
+  pushTimer=setTimeout(async()=>{
+    try{const r=await fetch(RANK_API+'/score',{method:'POST',headers:{'Content-Type':'application/json'},body:key});
+      if(r.status===429){pushTimer=setTimeout(pushScore,6000);return}
+      const j=await r.json();if(j&&j.ok){store.rankSent=key;if(j.h)store.rankH=j.h;save();boardT=-1e9}}catch(e){}
+  },400);
+}
+async function deleteEntry(){
+  clearTimeout(pushTimer);const u=store.uid;store.country='';store.rankSent='';store.rankH='';save();
+  if(srv&&u){try{await fetch(RANK_API+'/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:u})})}catch(e){}boardT=-1e9}
+  else if(db&&uid){try{await db.doc('scores/'+uid).delete()}catch(e){}}
+  renderBoard();
+}
+async function initArtifactDb(){
   const c=window.claude;
   if(!c||!c.use){dbState='off';renderBoard();return}
   const timer=setTimeout(()=>{if(dbState==='wait'){dbState='off';renderBoard()}},10000);
@@ -654,27 +691,41 @@ async function initDb(){
     if(!d||!u){clearTimeout(timer);dbState='off';renderBoard();return}
     db=d;uid=await u.id();
     db.collection('scores').onSnapshot(s=>{clearTimeout(timer);if(dbState!=='ro')dbState='on';rows=s.docs.map(x=>x.data());renderBoard()},()=>{clearTimeout(timer);dbState='off';renderBoard()});
-    pushScore();
+    pushArtifact();
   }catch(e){clearTimeout(timer);dbState='off';renderBoard()}
 }
-function pushScore(){
+function pushArtifact(){
   if(!db||!uid||!store.country)return;
   const t=today(),dd=store.daily&&store.daily.date===t;
   const doc={uid,country:store.country,best:store.best||0,et:store.bestEt||0,dDate:dd?t:'',dBest:dd?store.daily.best:0};
   const key=JSON.stringify(doc);if(key===lastPushed)return;lastPushed=key;
   writeChain=writeChain.then(()=>db.doc('scores/'+uid).set(doc)).catch(()=>{dbState='ro';lastPushed='';renderBoard()});
 }
+// Liefert {cup:[{cc,p,n}], day:[{cc,p,me}]} aus Server- oder Artifact-Daten, eigener Stand eingerechnet
+function boardData(){
+  const t=today(),myDay=store.daily?.date===t?store.daily.best||0:0;let cup=[],day=[];
+  if(srv){
+    cup=(board?.cup||[]).map(r=>({cc:r.cc,p:Number(r.p)||0,n:Number(r.n)||0}));
+    day=(board?.day||[]).filter(r=>r.d===t).map(r=>({cc:r.cc,p:Number(r.p)||0,me:!!store.rankH&&r.h===store.rankH}));
+    if(store.country&&myDay>0){const m=day.find(r=>r.me);if(m)m.p=Math.max(m.p,myDay);else day.push({cc:store.country,p:myDay,me:true})}
+  }else{
+    const list=rows.filter(r=>r&&typeof r.country==='string').map(r=>({...r,cc:CCN[r.country]?r.country:(N2CC[r.country]||'XX')}));
+    if(store.country&&!list.some(r=>r.uid===uid&&uid))list.push({uid:'me',cc:store.country,best:store.best||0,dDate:store.daily?.date||'',dBest:store.daily?.best||0});
+    const acc={};for(const r of list){acc[r.cc]=acc[r.cc]||{cc:r.cc,n:0,p:0};acc[r.cc].n++;acc[r.cc].p+=Math.max(0,Number(r.best)||0)}
+    cup=Object.values(acc);
+    day=list.filter(r=>r.dDate===t&&Number(r.dBest)>0).map(r=>({cc:r.cc,p:Number(r.dBest),me:r.uid==='me'||(uid&&r.uid===uid)}));
+  }
+  cup.sort((a,b)=>b.p-a.p);day.sort((a,b)=>b.p-a.p);
+  return {cup:cup.slice(0,10),day:day.slice(0,8)};
+}
 function renderBoard(){
-  const t=today(),list=rows.filter(r=>r&&typeof r.country==='string');
-  if(store.country&&!list.some(r=>r.uid===uid&&uid))list.push({uid:'me',country:store.country,best:store.best||0,dDate:store.daily?.date||'',dBest:store.daily?.best||0});
-  const mine=r=>r.uid==='me'||(uid&&r.uid===uid);
-  const cup={};for(const r of list){const k=r.country;cup[k]=cup[k]||{n:0,p:0};cup[k].n++;cup[k].p+=Math.max(0,Number(r.best)||0)}
-  const cs=Object.entries(cup).sort((a,b)=>b[1].p-a[1].p).slice(0,10),mx=Math.max(1,...cs.map(c=>c[1].p));
-  document.getElementById('cup').innerHTML=cs.length?cs.map(([k,v])=>'<li'+(k===store.country?' class="me"':'')+'><span>'+esc(k)+'</span><div class="bar" style="width:'+Math.max(4,v.p/mx*100)+'%"></div><span>'+v.p+' ('+v.n+')</span></li>').join(''):'<li class="empty">No entries yet</li>';
-  const ds=list.filter(r=>r.dDate===t&&Number(r.dBest)>0).sort((a,b)=>b.dBest-a.dBest).slice(0,8),dm=Math.max(1,...ds.map(r=>Number(r.dBest)));
-  document.getElementById('day').innerHTML=ds.length?ds.map((r,i)=>'<li'+(mine(r)?' class="me"':'')+'><span>'+(i+1)+'. '+esc(r.country)+(mine(r)?' (you)':'')+'</span><div class="bar" style="width:'+Math.max(4,r.dBest/dm*100)+'%"></div><span>'+(Number(r.dBest)||0)+'</span></li>').join(''):'<li class="empty">No runs today yet</li>';
+  const {cup:cs,day:ds}=boardData(),mx=Math.max(1,...cs.map(c=>c.p)),dm=Math.max(1,...ds.map(r=>r.p));
+  document.getElementById('cup').innerHTML=cs.length?cs.map(v=>'<li'+(v.cc===store.country?' class="me"':'')+'><span>'+esc(cName(v.cc))+'</span><div class="bar" style="width:'+Math.max(4,v.p/mx*100)+'%"></div><span>'+v.p+' ('+v.n+')</span></li>').join(''):'<li class="empty">No entries yet</li>';
+  document.getElementById('day').innerHTML=ds.length?ds.map((r,i)=>'<li'+(r.me?' class="me"':'')+'><span>'+(i+1)+'. '+esc(cName(r.cc))+(r.me?' (you)':'')+'</span><div class="bar" style="width:'+Math.max(4,r.p/dm*100)+'%"></div><span>'+r.p+'</span></li>').join(''):'<li class="empty">No runs today yet</li>';
+  const del=document.getElementById('rankdel');if(del)del.hidden=!store.country;
   document.getElementById('dbnote').textContent=
     dbState==='wait'?'Loading leaderboard.':
+    dbState==='net'?'No connection to the leaderboard right now. You only see your own results.':
     dbState==='off'?'The shared leaderboard isn\'t available here. You only see your own results.':
     dbState==='ro'?'You can view the leaderboard but can\'t join it here.':
     !store.country?'Pick your country to join the leaderboard.':'';
@@ -2225,10 +2276,11 @@ function start(data){
   const mlabel=()=>{musicBtn.textContent=store.music?'Music on':'Music off';musicBtn.setAttribute('aria-pressed',store.music)};mlabel();
   musicBtn.addEventListener('click',()=>{store.music=!store.music;save();mlabel()});
   const panel=document.getElementById('panel'),land=document.getElementById('land'),dailyBtn=document.getElementById('daily');
-  land.insertAdjacentHTML('beforeend',countries.map(c=>'<option>'+c+'</option>').join(''));
+  land.insertAdjacentHTML('beforeend',COUNTRIES.filter(c=>c[0]!=='XX').sort((a,b)=>a[1].localeCompare(b[1])).concat([['XX',CCN.XX]]).map(([c,n])=>'<option value="'+c+'">'+esc(n)+'</option>').join(''));
   land.value=store.country||'';
-  land.addEventListener('change',()=>{store.country=land.value;save();pushScore();renderBoard()});
-  document.getElementById('rank').addEventListener('click',()=>{renderBoard();panel.hidden=false;document.getElementById('close').focus()});
+  land.addEventListener('change',()=>{store.country=land.value;store.rankSent='';save();pushScore();renderBoard()});
+  document.getElementById('rankdel').addEventListener('click',()=>{land.value='';deleteEntry()});
+  document.getElementById('rank').addEventListener('click',()=>{land.value=store.country||'';renderBoard();fetchBoard();panel.hidden=false;document.getElementById('close').focus()});
   document.getElementById('close').addEventListener('click',()=>{panel.hidden=true;cv.focus()});
   panel.addEventListener('click',e=>{if(e.target===panel)panel.hidden=true});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)panel.hidden=true});
@@ -2274,7 +2326,7 @@ function start(data){
   addEventListener('keydown',e=>{if(!document.getElementById('panel').hidden||!shareEl.hidden||!annEl.hidden||!document.getElementById('gate').hidden||!document.getElementById('menu').hidden)return;if(e.code==='KeyT'&&(state==='over'||state==='won')&&performance.now()-overT>800){openShare();return}if(e.code==='KeyR'&&(state==='over'||state==='won')&&!repOn&&performance.now()-overT>800){repStart();return}if(e.code==='KeyP'&&state==='play'&&resumeT<=0){paused=true;return}if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat)press()}});
   addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp')release()});
   copyBtn.addEventListener('click',()=>{
-    const t='Year of the GOAT: record '+(store.best||0)+' points'+(store.daily?.date===today()?', today in the Daily Challenge '+store.daily.best:'')+(store.country?' for '+store.country:'')+'. Can you beat it?';
+    const t='Year of the GOAT: record '+(store.best||0)+' points'+(store.daily?.date===today()?', today in the Daily Challenge '+store.daily.best:'')+(store.country?' for '+cName(store.country):'')+'. Can you beat it?';
     Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>copyBtn.textContent='Copied',()=>copyBtn.textContent='Copying not possible');
     setTimeout(()=>copyBtn.textContent='Copy result',1800);
   });
