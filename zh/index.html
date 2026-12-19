@@ -425,6 +425,18 @@ function beep(f,d,type,f2){
     o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
 }
 function say(t){msg=t;msgT=.7}
+// Sammel-Melodie: Glockenton (Sinus + leiser Oberton), über den Musikbus mit Hall, wenn vorhanden
+function chime(f,at,vol,dur){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+(at||0),d=dur||.32,v=vol||.11,out=mOut||ac.destination;
+  for(const [m,k,ty] of [[1,1,'sine'],[2,.28,'sine'],[3,.08,'triangle']]){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f*m,t);
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*k,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+d/m);o.connect(g).connect(out);
+    if(mSend&&m===1){const sg=ac.createGain();sg.gain.value=.5;g.connect(sg).connect(mSend)}o.start(t);o.stop(t+d+.05)}}catch(e){}}
+const MPENT=[0,2,4,7,9];
+function collectTone(n){let b=mRoot||392;while(b<330)b*=2;while(b>=660)b/=2;const d=(n-1)%8,f=b*2**((Math.floor(d/5)*12+MPENT[d%5])/12);
+  if(d<7)return chime(f,0,.1+d*.006);
+  chime(f,0,.15,.5);const c=b*2;chime(c,.07,.09,.7);chime(c*2**(4/12),.11,.08,.7);chime(c*2**(7/12),.15,.08,.7);chime(c*2,.21,.1,.9)}
+function sparkRain(x,y){if(still)return;const cs=['#ffe14a','#fff6c0','#ff9ac2','#f6c445','#ffffff'];
+  for(let i=0;i<26;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,v=220+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:.7+Math.random()*.5,g:620,c:cs[i%5],s:3+Math.random()*3})}
+  rings.push({x,y,t:.35,c:'#fff6c0'})}
 // Ziegenschrei: Sägezahn mit schnellem Vibrato durch einen Formantfilter, klingt wie ein verrücktes Määäh
 function bleat(dur,pitch,vol){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,f0=440*(pitch||1);
   const o=ac.createOscillator(),o2=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),bp=ac.createBiquadFilter(),bp2=ac.createBiquadFilter(),g=ac.createGain();
@@ -836,7 +848,7 @@ function step(dt){
     }else if(!o.got){
       if(near(sx,o.y,12,6)){
         o.got=true;rs.balls++;nb++;const v=(rush>0?2:1)*[5,8,12,20][o.tier||0]*mult();bonus+=v;streak=streakT>0?streak+1:1;streakT=.8;
-        beep(Math.min(1600,620+streak*110),.1);say('+'+v);
+        collectTone(streak);if(streak%8===0)sparkRain(sx,o.y);say('+'+v);
         if(rush<=0){meter=Math.min(1,meter+.01);if(meter>=1)startRush()}
         if(!still){rings.push({x:sx,y:o.y,t:.35,c:streak>=3?'#ff9ac2':'#ffe14a'});for(let i=0;i<8;i++){const a=i*.785;parts.push({x:sx,y:o.y,vx:Math.cos(a)*150,vy:Math.sin(a)*150,t:.35,g:0,c:i%2?'#fff6c0':'#f6c445',s:4})}}
       }
@@ -2019,7 +2031,7 @@ function motifs(id){
 const CFORM=[['A','A','B','a',0],['A','A','B','a',1],['C','C','B','a',0],['B','B','C','a',1],['A','a','C','a',0],['C','C','A','a',1],['B','A','B','a',0],['A','A','B','a',1]];
 function musicClassic(){
   const zo=zoneAt(dist+GX),sg=classicSongs.wiese,M=motifs('wiese'+S.id),dark=S.dark||dayPhase()===2,id='classic-'+S.id;
-  const bon=zo.z.id==='bonus',hot=rush>0||bon,bpm=sg.bpm+(speed-240)*.07+(rush>0?10:0),st=60/bpm/4,root=196*2**((sg.key+K().key+[0,2,5,-2,3][mVi])/12);
+  const bon=zo.z.id==='bonus',hot=rush>0||bon,bpm=sg.bpm+(speed-240)*.07+(rush>0?10:0),st=60/bpm/4,root=196*2**((sg.key+K().key+[0,2,5,-2,3][mVi])/12);mRoot=root;
   if(nextNote<ac.currentTime)nextNote=ac.currentTime+.05;
   while(nextNote<ac.currentTime+.15){
     if(mNext&&beat%16===0){mTr=16;return musicTrans()}
@@ -2052,7 +2064,7 @@ let Sprev=null,trans=0;const TRANS=2.4,xfc=document.createElement('canvas');
 function xfade(fn){if(trans<=0||!Sprev||still)return;const c=cx.canvas;if(xfc.width!==c.width||xfc.height!==c.height){xfc.width=c.width;xfc.height=c.height}
   const x=xfc.getContext('2d'),m=cx.getTransform(),o=cx,Sn=S;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,xfc.width,xfc.height);x.setTransform(m);cx=x;S=Sprev;try{fn()}finally{cx=o;S=Sn}
   const a=Math.min(1,trans/TRANS);o.save();o.setTransform(1,0,0,1,0,0);o.globalAlpha=a*a*(3-2*a);o.drawImage(xfc,0,0);o.restore()}
-let mPlay=null,mNext=null,mTr=0,mVi=0;
+let mPlay=null,mNext=null,mTr=0,mVi=0,mRoot=0;
 let nextNote=0,beat=0,mZone=-1,mOut=null,mSend=null,noiseBuf=null,rings=[];
 function mbus(){
   if(mOut)return mOut;
@@ -2144,7 +2156,7 @@ function music(){
   while(nextNote<ac.currentTime+.15){
     if(mNext&&beat%16===0){mTr=16;return musicTrans()}
     const i=beat%16,bar=Math.floor(beat/16),sec=Math.floor(bar/8)%5,sb=bar%8,B=sec===2||sec===4,brk=sec===3&&sb<4,intro=bar<1;
-    const prog=B?sg.progB:sg.progA,[cr,q]=prog[bar%4],root=196*2**((sg.key+K().key+(sec===4?2:0)+(KMUS?5:0))/12);
+    const prog=B?sg.progB:sg.progA,[cr,q]=prog[bar%4],root=196*2**((sg.key+K().key+(sec===4?2:0)+(KMUS?5:0))/12);mRoot=root;
     const t=nextNote+(i%2?sg.swing*st:0),tri=[0,q==='m'?3:4,7],ladder=KMUS?(q==='m'?[0,3,5,7,10,12,15,17]:[0,2,4,7,9,12,14,16]):[0,tri[1],7,12,12+tri[1],19,24,24+tri[1]],fq=x=>root*2**((cr+x)/12),gr=B?sg.groove2:sg.groove;
     // Schlagzeug
     if(KMUS){if(!brk){if(gr.k.includes(i)||(hot&&i%4===0))tone(t,140,.12,.3,'sine',50);
