@@ -344,7 +344,7 @@ const snap=document.createElement('canvas');snap.width=600;snap.height=H;
 // Bildausschnitt für Teilen-Karte und Zeitlupe: immer der mittlere 600x440-Bereich um die Ziege, ohne Rand-Erweiterung
 const BANDW=()=>Math.min(W,600),band=()=>{const k=cv.width/W;return[0,Math.round(OY*k),Math.round(BANDW()*k),Math.round(H*k)]};
 function takeSnap(){try{draw();const b=band(),sc=snap.getContext('2d'),wv=BANDW();sc.fillStyle=S.sky[1];sc.fillRect(0,0,600,H);sc.drawImage(cv,b[0],b[1],b[2],b[3],(600-wv)/2,0,wv,H);snapOk=true}catch(e){snapOk=false}}
-const CAUSE=[['坑','🕳️'],['栗子','🌰'],['石頭','🪨'],['火箭','🚀'],['喜鵲','🐦'],['公羊','🐏'],['刺蝟','🦔'],['青蛙','🐸'],['蘑菇','🍄'],['蜜蜂','🐝'],['奶牛','🐄'],['土撥鼠','🐹'],['箱子塔','📦'],['橫樑','🪵'],['擺錘','🔔'],['欄架','🚧'],['球','⚽'],['障礙','🌾']];
+const CAUSE=[['坑','🕳️'],['栗子','🌰'],['石頭','🪨'],['火箭','🚀'],['喜鵲','🐦'],['公羊','🐏'],['刺蝟','🦔'],['青蛙','🐸'],['蘑菇','🍄'],['蜜蜂','🐝'],['奶牛','🐄'],['土撥鼠','🐹'],['箱子塔','📦'],['橫梁','🪵'],['擺錘','🔔'],['欄架','🚧'],['球','⚽'],['障礙','🌾']];
 function shareText(){const won=state==='won',et=won?ETAPPEN:etAt(dist+GX)+1,mi=medalFor(won?61:et),em=['🥉','🥈','🥇','🏆','💎','👑'],d=new Date();
   let g='';for(let i=1;i<=et;i++){g+=won||i<et?'🟩':'🟥';if(i%10===0&&i<et)g+='\n'}if(won)g+='🏁';
   const ce=(CAUSE.find(k=>cause.includes(k[0]))||['','💥'])[1];
@@ -446,7 +446,7 @@ function ballArc(x,peak,n,span){for(let i=0;i<n;i++){const u=n===1?0:i/(n-1)*2-1
 // danach hat jede Etappe einen eigenen Schwerpunkt. Tempo und Dichte steigen in kleinen Schritten über die ganze Stunde.
 const ETAPPEN=60;
 const NEW=[['bale','pit','bird','pad','mole','zaun'],['bale2','birdHigh','rock','tower','pilz','apfel'],['movPlat','platPit','stairs','gey','crumble','igel'],['flock','rocks','bock','roll','route','pilz2','kuh'],['beam','beamBale','beamPit','crumble2'],['swing','swing2','mole2','frosch','frosch2'],['birdWave','towerBird','dart','dart2','bienen'],['birdBale','bockPit','flock','rocks','beamBale','route','igelPilz']];
-const NEWNAMES=['草垛、深坑、喜鵲和土撥鼠','生氣蘑菇：踩上去！','易碎橋和帶刺的刺蝟','公羊、蜂群和上下通道','低橫樑：只能輕點！','擺錘和跳跳蛙','火箭喜鵲：注意警告標誌！','組合：全部一起來！'];
+const NEWNAMES=['草垛、深坑、喜鵲和土撥鼠','生氣蘑菇：踩上去！','易碎橋和帶刺的刺蝟','公羊、蜂群和上下通道','低橫梁：只能輕點！','擺錘和跳跳蛙','火箭喜鵲：注意警告標誌！','組合：全部一起來！'];
 const THEMES=[
   {name:'落石雨',pats:['rock','rocks','rockPit'],song:'stein'},
   {name:'喜鵲風暴',pats:['flock','bird','birdHigh','birdBale'],song:'schwarm'},
@@ -457,7 +457,7 @@ const THEMES=[
   {name:'草垛跨欄',pats:['double','bale','bale2','birdBale'],song:'wiese'},
   {name:'組合大混亂',pats:['rockPit','birdBale','bockPit','flock','double','towerBird'],song:'bock'},
   {name:'擺錘通道',pats:['swing','swing2','mole2','beam'],song:'stege'},
-  {name:'橫樑森林',pats:['beam','beamBale','beamPit','tower'],song:'stein'},
+  {name:'橫梁森林',pats:['beam','beamBale','beamPit','tower'],song:'stein'},
   {name:'土撥鼠草地',pats:['mole','mole2','birdWave','bale'],song:'wiese'},
   {name:'俯衝',pats:['birdWave','flock','towerBird','birdHigh'],song:'schwarm'},
   {name:'火箭警報',pats:['dart','dart2','pilz','birdWave'],song:'bock'},
@@ -563,7 +563,7 @@ function gen(){
       const ex=lastChain&&BIRDPATS.has(name)?Math.round(speedAt(x)*.3):0;len=P[name](x+ex,lvl)+ex}
     for(let i=n0;i<objs.length;i++){objs[i].tier=e<3?0:e<10?1:e<25?2:3;objs[i].s=S.id;objs[i].mood=Math.floor(Math.random()*5);objs[i].hat=Math.random()<.3?1+Math.floor(Math.random()*4):0}
     // Kettenwahrscheinlichkeit: später folgen Muster öfter direkt aufeinander (nur so knapp, wie es bei diesem Tempo fair ist)
-    const fe=e/(ETAPPEN-1),spx=speedAt(x),chain=!bonusPh&&rnd()<Math.min(.5,fe*.7+.05);lastChain=chain;const gap=bonusPh?120:chain?spx*.55:Math.max(spx*.62,250-90*fe);
+    const fe=e/(ETAPPEN-1),spx=speedAt(x),chain=!bonusPh&&rnd()<Math.min(.5,fe*.7+.05);lastChain=chain;const gap=bonusPh?120:chain?spx*.72:Math.max(spx*.66,250-90*fe);// Engstellen entschärft (19.12., Bot-Test): nach einer Landung bleibt mehr Zeit für den nächsten Sprung
     nextX=x+len+gap+(chain?0:rnd()*(150-80*fe));
   }
   objs=objs.filter(o=>o.x>dist-120&&o.x<dist+W*4);pits=pits.filter(p=>p.x+p.w>dist-120);plats=plats.filter(p=>p.x+p.w>dist-120);
@@ -815,8 +815,8 @@ function step(dt){
       if(o.st===1)hint('dart',o.y>G-60?'火箭喜鵲在下面：跳！':'火箭喜鵲在上面：待在地上！');
       if(o.st===2&&near(sx,o.y,11,0)&&hit(o,sx,o.y,'被火箭喜鵲抓到了'))return;
     }else if(o.t==='beam'){
-      if(sx<W-20)hint('beam','低橫樑：只能輕點，別按住！');
-      if(hb.r>sx+4&&hb.l<sx+o.w-4&&hb.t<G-BEAMH-2&&hit(o,sx+o.w/2,G-BEAMH-8,'頭撞到橫樑了'))return;
+      if(sx<W-20)hint('beam','低橫梁：只能輕點，別按住！');
+      if(hb.r>sx+4&&hb.l<sx+o.w-4&&hb.t<G-BEAMH-2&&hit(o,sx+o.w/2,G-BEAMH-8,'頭撞到橫梁了'))return;
     }else if(o.t==='swing'){
       if(sx<W)hint('swing','擺錘：從下面跑過去，別跳進去！');
       const b=swingPos(o);if(near(b.x-dist,b.y,19,0)&&hit(o,b.x-dist,b.y,'被擺錘打中了'))return;
