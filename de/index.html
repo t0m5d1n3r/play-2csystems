@@ -2221,7 +2221,7 @@ function repCapture(){if(still)return;if(++repTick%2)return;
   if(repAsync){const b=band(),h=repHead,gen=repGen;repHead=(repHead+1)%REP_MAX;repN=Math.min(REP_MAX,repN+1);
     createImageBitmap(cv,b[0],b[1],b[2],b[3],{resizeWidth:300,resizeHeight:220,resizeQuality:'low'}).then(bm=>{if(gen!==repGen){bm.close();return}const o=repBuf[h];repBuf[h]=bm;if(o&&o.close)o.close()},()=>{repAsync=false});return}
   let c=repBuf[repHead];if(c&&c.close){c.close();c=null}if(!c){c=document.createElement('canvas');c.width=300;c.height=220;repBuf[repHead]=c}
-  try{const b=band();c.getContext('2d').drawImage(cv,b[0],b[1],b[2],b[3],0,0,300,220)}catch(e){return}repHead=(repHead+1)%REP_MAX;repN=Math.min(REP_MAX,repN+1)}
+  /* Welt direkt klein zeichnen statt Spielbild kopieren: Kopieren zwang die Grafik jedes 2. Bild zum Warten (Ruckeln, Emulator-Messung 19.12.) */try{const k=c.getContext('2d'),o=cx,tr=trans,sh=shake,fl=flakes.map(f=>[f.x,f.y,f.a]);k.setTransform(300/BANDW(),0,0,220/H,0,0);cx=k;trans=0;shake=0;try{drawWorld()}finally{cx=o;trans=tr;shake=sh;flakes.forEach((f,i)=>{f.x=fl[i][0];f.y=fl[i][1];f.a=fl[i][2]})}}catch(e){return}repHead=(repHead+1)%REP_MAX;repN=Math.min(REP_MAX,repN+1)}
 function repStart(){if(repN<8)return;repOn={t:0}}
 function repDraw(dt){repOn.t+=dt;const fps=11,n=repN,i=Math.min(n-1,Math.floor(repOn.t*fps)),k=(repHead-n+i+REP_MAX)%REP_MAX;
   cx.imageSmoothingEnabled=true;cx.fillStyle='#1a0905';cx.fillRect(0,-OY,W,VH);if(repBuf[k])cx.drawImage(repBuf[k],0,0,BANDW(),H);
