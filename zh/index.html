@@ -37,6 +37,7 @@ canvas:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-
 #panel,#share{position:fixed;inset:0;background:rgba(20,4,2,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
 #panel[hidden],#share[hidden]{display:none}
 #ann{position:fixed;inset:0;background:rgba(20,4,2,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:6}
+#gate{position:fixed;inset:0;background:rgba(20,4,2,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:6}#gate[hidden]{display:none}#gate .box{text-align:center;max-width:420px}#gate .row{justify-content:center;flex-wrap:wrap;margin-top:12px}#gapp{display:inline-block;background:#f6c445;color:#3a0d07;font-weight:800;text-decoration:none;padding:10px 18px;border-radius:12px;border:3px solid var(--dark)}#gapp[hidden]{display:none}
 #ann[hidden]{display:none}#ann .box{text-align:center;max-width:420px}
 #atitle{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#asub{font-size:17px;margin:2px 0 0}
 #acard{display:block;width:auto;max-width:min(330px,100%);max-height:52vh;margin:0 auto 8px;border-radius:14px;border:3px solid var(--dark)}
@@ -102,6 +103,13 @@ body{background:#ffe3ef}
     <p class="note" id="dbnote"></p>
     <p class="note">只保存你的国家和分数，不保存名字。</p>
     <button id="copy" type="button">复制成绩</button>
+  </div>
+</div>
+<div id="gate" hidden>
+  <div class="box" role="dialog" aria-labelledby="gtitle">
+    <h2 id="gtitle"></h2>
+    <p id="gsub"></p>
+    <div class="row"><a id="gapp" hidden target="_blank" rel="noopener"></a><button id="gshare" type="button"></button><button id="gagain" type="button"></button></div>
   </div>
 </div>
 <div id="ann" hidden>
@@ -591,6 +599,16 @@ function win(){
   beep(523,.15,'square');setTimeout(()=>beep(659,.15,'square'),150);setTimeout(()=>beep(784,.15,'square'),300);setTimeout(()=>beep(1046,.5,'square'),450);
   flash=still?0:.8;bub('我就是 GOAT！');goat.bubT=99;
 }
+// Eigene Website = Schnupperversion (Christian 19.12.): die ersten TRIAL Etappen frei, bei einem Duell bis zur Etappe des Freundes; danach Hinweis auf die App.
+const TRIAL=5;let appUrl='';
+function trialMax(){return Math.max(TRIAL,duel?Math.min(ETAPPEN,duel.et):0)}
+function trialEnd(){die('试玩结束');setTimeout(openGate,900)}
+function openGate(){const n=trialMax(),g=document.getElementById('gapp');
+  document.getElementById('gtitle').textContent='试玩关卡完成！';
+  document.getElementById('gsub').textContent='在浏览器中可以玩前 '+n+' 关。完整的 60 关旅程、节日世界和奖励都在 App 里。'+(appUrl?'':' App 将于 2027 年初上线。');
+  g.hidden=!appUrl;if(appUrl){g.href=appUrl;g.textContent='📱 在 App 中继续'}
+  document.getElementById('gshare').textContent='⚔️ 挑战好友';document.getElementById('gagain').textContent='再来一次';
+  document.getElementById('gate').hidden=false}
 function die(t){  bleat(.75,1.05,.7);state='over';overMsg=t;overT=performance.now();shake=still?0:.35;goat.jv=420;beep(120,.4,'sawtooth');
   cause=t;freezeT=still?0:.12;pop={x:Math.min(W-90,GX+84),y:Math.max(70,G-Math.max(0,goat.jo)-84),t:.8,w:t.includes('坑')?'扑通！':['咚！','哎哟！','呃！','啪！','咩咩咩！','哦不！'][Math.floor(Math.random()*6)]};
   try{navigator.vibrate&&navigator.vibrate([40,30,90])}catch(e){}
@@ -695,6 +713,7 @@ function step(dt){
   gen();
   runT+=dt;
   if(dist+GX>=total)return win();
+  if(CG.own&&etAt(dist+GX)+1>trialMax())return trialEnd();
   if(!passedBest&&store.bestFrac>0&&store.bestFrac<1&&(dist+GX)/total>store.bestFrac){passedBest=true;banner='新纪录！比以前跑得更远';bannerT=2;bub('纪录咩！');beep(880,.12,'square');setTimeout(()=>beep(1175,.25,'square'),120)}
   if(duel&&!duelPassed&&dist+GX>duel.d*10){duelPassed=true;bonus+=100;banner='超过朋友了！对决胜利 +100';bannerT=2.4;bub('拜拜！');bleat(.5,1.25);flash=still?0:.3;beep(784,.1,'square');setTimeout(()=>beep(1046,.1,'square'),110);setTimeout(()=>beep(1568,.3,'square'),220);
     if(!still)for(let i=0;i<30;i++){const c=['#7ad3ff','#f6c445','#ffffff'];parts.push({x:GX+(Math.random()-.5)*80,y:G-goat.jo-60,vx:(Math.random()-.5)*400,vy:-Math.random()*400,t:1,g:700,c:c[i%3],s:5})}}
@@ -2211,6 +2230,10 @@ function start(data){
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)panel.hidden=true});
   dailyBtn.addEventListener('click',()=>{daily=!daily;if(daily)duel=null;dailyBtn.setAttribute('aria-pressed',daily);if(state!=='play')reset();cv.focus()});
   duel=parseDuel();
+  {const gate=document.getElementById('gate'),gclose=()=>{gate.hidden=true;cv.focus()};
+    document.getElementById('gagain').addEventListener('click',()=>{gclose();reset()});
+    document.getElementById('gshare').addEventListener('click',()=>{gclose();openShare()});
+    gate.addEventListener('click',e=>{if(e.target===gate)gclose()})}
   initDb();
   const menu=document.getElementById('menu'),menuBtn=document.getElementById('menuBtn'),fsBtn=document.getElementById('fs');
   const openMenu=()=>{if(state==='play'&&resumeT<=0)paused=true;menu.hidden=false;document.getElementById('mclose').focus()};
@@ -2226,9 +2249,9 @@ function start(data){
   setInterval(()=>menuBtn.classList.toggle('dim',state==='play'),250);
   // Eigene Website (play.2csystems.de): auf Android-Handys Knopf zur App im Play Store. Links stehen in /app.json (leer = kein Knopf).
   const appA=document.getElementById('getApp');
-  if(!window.GoatNative&&/android/i.test(navigator.userAgent)&&/(^|\.)2csystems\.de$|^localhost$/.test(location.hostname))
+  if(!window.GoatNative&&/(^|\.)2csystems\.de$|^localhost$/.test(location.hostname))
     fetch('/app.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{const u=j[KAWAII?'zh':'en'];if(typeof u!=='string'||!/^https:\/\/play\.google\.com\//.test(u))return;
-      appA.href=u;appA.textContent='📱 下载App';setInterval(()=>appA.hidden=state==='play'||!shareEl.hidden,250)}).catch(()=>{});
+      appUrl=u;if(!/android/i.test(navigator.userAgent))return;appA.href=u;appA.textContent='📱 下载App';setInterval(()=>appA.hidden=state==='play'||!shareEl.hidden,250)}).catch(()=>{});
   addEventListener('hashchange',()=>{duel=parseDuel();if(state!=='play')reset()});
   skinsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pickSkin(b.dataset.id)});
   cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus();const r=cv.getBoundingClientRect(),[lx,ly]=uiInv((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*VH-OY,234),b=BTN.share;
@@ -2244,7 +2267,7 @@ function start(data){
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&resumeT<=0)paused=true});
   addEventListener('blur',()=>{if(state==='play'&&resumeT<=0)paused=true});
   addEventListener('pointerup',release);addEventListener('pointercancel',release);
-  addEventListener('keydown',e=>{if(!document.getElementById('panel').hidden||!shareEl.hidden||!annEl.hidden||!document.getElementById('menu').hidden)return;if(e.code==='KeyT'&&(state==='over'||state==='won')&&performance.now()-overT>800){openShare();return}if(e.code==='KeyR'&&(state==='over'||state==='won')&&!repOn&&performance.now()-overT>800){repStart();return}if(e.code==='KeyP'&&state==='play'&&resumeT<=0){paused=true;return}if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat)press()}});
+  addEventListener('keydown',e=>{if(!document.getElementById('panel').hidden||!shareEl.hidden||!annEl.hidden||!document.getElementById('gate').hidden||!document.getElementById('menu').hidden)return;if(e.code==='KeyT'&&(state==='over'||state==='won')&&performance.now()-overT>800){openShare();return}if(e.code==='KeyR'&&(state==='over'||state==='won')&&!repOn&&performance.now()-overT>800){repStart();return}if(e.code==='KeyP'&&state==='play'&&resumeT<=0){paused=true;return}if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat)press()}});
   addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp')release()});
   copyBtn.addEventListener('click',()=>{
     const t='羊气冲天：纪录 '+(store.best||0)+' 分'+(store.daily?.date===today()?'，今日挑战 '+store.daily.best:'')+(store.country?'，代表 '+store.country:'')+'。你能更高吗？';
