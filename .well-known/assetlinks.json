@@ -1,0 +1,10 @@
+[
+ {"relation":["delegate_permission/common.handle_all_urls"],
+  "target":{"namespace":"android_app","package_name":"de.twocsystems.yearofthegoat",
+   "sha256_cert_fingerprints":["CC:34:8C:BD:50:A6:78:5C:FE:1A:16:B9:D0:14:FE:CD:FC:A9:72:98:AC:45:F0:A5:49:80:75:86:B6:7A:B4:8F",
+                               "78:65:4D:59:D5:A0:99:E4:FF:76:5F:90:8A:29:5D:4E:3F:C1:C9:7F:E3:17:2D:42:40:6B:70:D7:FB:3D:04:7A"]}},
+ {"relation":["delegate_permission/common.handle_all_urls"],
+  "target":{"namespace":"android_app","package_name":"de.twocsystems.goat2027.zh",
+   "sha256_cert_fingerprints":["E0:EB:19:2E:52:6E:61:2A:43:87:C8:D8:4A:FC:FB:3F:FA:4A:04:CA:8E:D0:2D:C0:ED:D2:4D:54:85:D7:5C:6E",
+                               "78:65:4D:59:D5:A0:99:E4:FF:76:5F:90:8A:29:5D:4E:3F:C1:C9:7F:E3:17:2D:42:40:6B:70:D7:FB:3D:04:7A"]}}
+]
