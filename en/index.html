@@ -403,7 +403,7 @@ function reset(){
   cur=pickSeason();S=cur.S;banner='';bannerT=0;flash=0;dustT=0;streak=0;streakT=0;
   runSeed=duel?duel.seed:daily?strHash('goat-'+today())%2147483647:Math.floor(Math.random()*2147483647);rnd=seeded('run-'+runSeed+'-'+S.id);duelPassed=false;slowT=0;repOn=null;repN=0;repGen++;
   rs={balls:0,stomp:0,knapp:0,thief:0,pows:0};pop=null;freezeT=0;cause='';paused=false;resumeT=0;gateWait=false;
-  lastPats=[];lastChain=false;combo=0;passedBest=false;meter=0;rush=0;grace=0;rideZ=null;rideC=-1;goldE=-1;mahE=-1;mah=0;stampT=0;if(!daily&&!duel){meter=Math.min(.98,Math.max(0,+store.rm||0));mah=Math.min(mahW().length-1,Math.max(0,store.mah|0))}pw={wing:0,mag:0,shield:0,slow:0,x2:0};disco=0;discoE=-1;snackT=3;Sprev=null;trans=0;lastPowX=0;lastPowK='';plats=[];trailG=[];phaseName='';zoneN=0;stage=0;
+  lastPats=[];lastChain=false;combo=0;passedBest=false;meter=0;rush=0;grace=0;rideZ=null;rideC=-1;goldE=-1;mahE=-1;powE=-1;mah=0;stampT=0;if(!daily&&!duel){meter=Math.min(.98,Math.max(0,+store.rm||0));mah=Math.min(mahW().length-1,Math.max(0,store.mah|0))}pw={wing:0,mag:0,shield:0,slow:0,x2:0};disco=0;discoE=-1;snackT=3;Sprev=null;trans=0;lastPowX=0;lastPowK='';plats=[];trailG=[];phaseName='';zoneN=0;stage=0;
   BW=S;buildLevels();applyVariant(0);buildCourse();setWeather();runT=0;worldStep=0;
   flakes=Array.from({length:44},()=>({x:Math.random()*W,y:Math.random()*H,s:1+Math.random()*2.5,v:.6+Math.random(),a:Math.random()*6}));
   flies=Array.from({length:14},(_,i)=>({x:Math.random()*W,y:G-20-Math.random()*130,p:i*1.7}));
@@ -550,7 +550,7 @@ const P={
 // ===== Neuerungen 28.12.2026: 15 neue Hindernisse, Ritt durch die Luft, Buchstaben + Himmelswelt, goldener Ball, Stampf-Kette, Etappen-Feuerwerk =====
 // Jede neue Art steht komplett in NX: move = Bewegung, hit = Zusammenstoß (true = Lauf zu Ende), clr = Abstand für „Knapp!“, draw = Bild.
 // Bewegungen hängen möglichst an der Strecke (dist), damit jede Anordnung bei der Ankunft immer schaffbar ist.
-let rideZ=null,rideC=-1,goldE=-1,mahE=-1,mah=0,stampE=0,stampT=0,fwN=9;
+let rideZ=null,rideC=-1,goldE=-1,mahE=-1,powE=-1,mah=0,stampE=0,stampT=0,fwN=9;
 const rxOf=o=>o.x-dist-GX,circ=r=>(o,sx,hb,pt)=>pt(sx,o.y,r);
 const shad=(x,w,a)=>{cx.fillStyle='rgba(0,0,0,'+(a||.24)+')';cx.beginPath();cx.ellipse(x,G+3,w,4,0,0,7);cx.fill()};
 const oval=(x,y,a,b,c,r)=>{cx.fillStyle=c;cx.beginPath();cx.ellipse(x,y,a,b,r||0,0,7);cx.fill()};
@@ -559,7 +559,7 @@ const box=(hb,sx,w,h)=>hb.r>sx-w/2+4&&hb.l<sx+w/2-4&&hb.b>G-h+4;
 const onZone=o=>!goat.air&&goat.jo<=2&&dist+GX+8>o.x&&dist+GX-8<o.x+o.w;
 const NX={
   huhn:{// läuft vor der Ziege weg: kommt langsamer näher als alles andere
-    move(o,dt){if(rxOf(o)<W-GX+20)o.x+=55*dt},hit(o,sx,hb,near,hit){hint('huhn','Chicken: it runs away from you, so jump a little later!');return box(hb,sx,28,o.h)&&hit(o,sx,G-14,'Tripped over the chicken')},
+    move(o,dt){if(rxOf(o)<W-GX+20)o.x+=(25+30*Math.min(1,etAt(o.x)/12))*dt},hit(o,sx,hb,near,hit){hint('huhn','Chicken: it runs away from you, so jump a little later!');return box(hb,sx,28,o.h)&&hit(o,sx,G-14,'Tripped over the chicken')},
     draw(sx,o){const s=Math.sin(last/45+o.x)*5,b=Math.abs(Math.sin(last/60))*2.5,y=G-15-b;shad(sx,15);
       cx.strokeStyle='#f08a1e';cx.lineWidth=2.5;cx.lineCap='round';cx.beginPath();cx.moveTo(sx-2,G-8);cx.lineTo(sx-2+s,G);cx.moveTo(sx+3,G-8);cx.lineTo(sx+3-s,G);cx.stroke();
       poly(KAWAII?'#ffd24a':'#d8cdbb',sx-9,y-2,sx-22,y-13+s*.4,sx-19,y-4,sx-23,y+1,sx-8,y+5);oval(sx,y,14,11,KAWAII?'#ffe27a':'#fffaf0');oval(sx-3,y+1,8,6,KAWAII?'#ffc93a':'#e8dcc6',.3+s*.05);
@@ -690,7 +690,7 @@ Object.assign(P,{
 });
 // Welt → eigene Hindernisse
 const WOBS={kirsch:'lampion',sonnen:'blume',bambus:'bambus',pilz:'wisp',wueste:'sand',strand:'kokos',eis:'eis',zucker:'gummi',vulkan:'feuer',wolken:'blitz',all:'ufo'};
-function fillRush(v){if(rush>0)return;meter=Math.min(1,meter+v);if(meter>=1)startRush()}
+function fillRush(v){if(rush>0)return;meter=Math.min(1,meter+v);if(meter>=1&&!(goat.sky>0))startRush()}// im Himmel gibt es keine Gefahr: der Rausch wartet bis zur Landung
 // Rausch-Anzeige und Buchstaben bleiben nach dem Scheitern erhalten (nicht in Duell und Tages-Challenge: dort starten alle gleich)
 function keepRun(){if(!daily&&!duel){store.rm=rush>0?0:+meter.toFixed(3);store.mah=mah}}
 function chainUp(sx,y){const n=goat.ch=(goat.ch||0)+1;if(n<2)return 1;pop={x:Math.min(W-70,sx+86),y:Math.max(60,y-96),t:.7,w:'x'+n+'!'};setTimeout(()=>beep(440*Math.pow(1.122,Math.min(n,9)*2),.16,'triangle',660*Math.pow(1.122,Math.min(n,9)*2)),60);
@@ -701,17 +701,19 @@ function flyStep(dt,fj,fv){// Halten steigt, Loslassen sinkt
   const gx=dist+GX,sky=goat.sky>0,z=!sky&&rideZ&&gx>rideZ.x0&&gx<rideZ.x1,was=goat.fly||0,fl=sky?2:z?1:0;
   if(!fl){if(was){goat.fly=0;goat.jv=Math.min(0,goat.jv);goat.air=true;goat.cut=true;grace=Math.max(grace,1.1);if(was===1){bub('Thanks for the ride!');beep(784,.12,'sine',523)}}return}
   if(!was){goat.fly=fl;goat.flip=0;goat.ch=0;goat.jumps=9;if(fl===1){banner='Flying! Hold: rise · Let go: sink';bannerT=2.6;bub('Woohoo!');beep(440,.35,'sine',990);puff(GX,G-goat.jo,12,'#ffffff',180)}}
-  goat.fly=fl;const lo=sky?96:26,hi=sky?262:238;goat.jv=Math.max(-270,Math.min(290,fv+(hold?1250:-950)*dt));goat.jo=fj+goat.jv*dt;
+  goat.fly=fl;const lo=sky?96:26,hi=sky?262:238;goat.jv=Math.max(-270,Math.min(290,fv+(hold?1250:-950)*(sky?1:.75+.25*rideHard(etAt(gx)))*dt));goat.jo=fj+goat.jv*dt;
   if(goat.jo<lo){goat.jo=Math.min(lo,fj+300*dt);goat.jv=Math.max(0,goat.jv)}if(goat.jo>hi){goat.jo=hi;goat.jv=Math.min(0,goat.jv)}goat.air=true;goat.coy=0;pressT=0;goat.cut=false;goat.boost=true;
   if(sky){goat.sky-=dt;goat.skyN-=dt;if(goat.sky>1.6&&goat.skyN<=0){goat.skyN=.15;const u=10-goat.sky,m=Math.floor(u/2.4)%3,x=dist+W+40,y0=G-205;
       if(m===0)objs.push({t:'ball',x,y:y0+Math.sin(u*2.6)*62,sky:1});else if(m===1)for(const k of [-1,1])objs.push({t:'ball',x,y:y0+k*(20+30*Math.abs(Math.sin(u*2.2))),sky:1});else{const q=Math.floor(u/.15)%6;objs.push({t:'ball',x,y:y0+(q<3?q:5-q)*34-34,sky:1})}}
     // vor der Landung (noch unter der Wolkendecke): Boden freiräumen
     if(goat.sky<1.3&&!goat.clr){goat.clr=1}if(goat.sky<1.3){const a=dist+GX-120,b=dist+GX+speed*2.9;pits=pits.filter(p=>p.x+p.w<a||p.x>b);plats=plats.filter(p=>p.x+p.w<a||p.x>b);objs=objs.filter(o=>!(HAZ.has(o.t)||(NX[o.t]&&NX[o.t].zone))||o.x+(o.w||0)<a||o.x>b)}
-    if(goat.sky<=0){goat.sky=0;goat.clr=0;bub('I\'m back!')}}}
+    if(goat.sky<=0){goat.sky=0;goat.clr=0;fillRush(0);bub('I\'m back!')}}}
 // Flugstrecke erzeugen: Wolkenpaare mit Lücke, Bälle zeigen den Weg
-function rideGen(x,e){const z=rideZ,v=speedAt(x),l=Math.min(1,e/45),first=x<z.x0+v*.9,c0=z.c;if(!first)z.c=Math.max(75,Math.min(205,z.c+(rnd()*2-1)*110));
-  const step=first?v*1.15:v*(1.12-.22*l);for(let i=0;i<4;i++){const u=(i+1)/4;objs.push({t:'ball',x:x+(u-1)*step*.8,y:G-31-(c0+(z.c-c0)*(u*u*(3-2*u)))})}
-  if(!first){const g=84-l*18;for(const k of [-1,1]){const r=27+rnd()*8,y=G-31-z.c+k*(g+r);if(y>10&&y<G-24)objs.push({t:'gw',x,y,by:y,r})}}
+// (rideHard: 0 = erster Flug in Etappe 2, 1 = ab Etappe 47)
+const rideHard=e=>Math.pow(Math.max(0,Math.min(1,(e-1)/45)),.8);
+function rideGen(x,e){const z=rideZ,v=speedAt(x),l=rideHard(e),first=x<z.x0+v*.9,c0=z.c;if(!first)z.c=Math.max(75,Math.min(205,z.c+(rnd()*2-1)*(50+60*l)));
+  const step=v*(first?1.5-.35*l:1.6-.7*l);for(let i=0;i<4;i++){const u=(i+1)/4;objs.push({t:'ball',x:x+(u-1)*step*.8,y:G-31-(c0+(z.c-c0)*(u*u*(3-2*u)))})}
+  if(!first){const g=116-l*50,one=e<3?(rnd()<.5?-1:1):0;for(const k of [-1,1]){if(one===k)continue;const r=27+rnd()*8,y=G-31-z.c+k*(g+r);if(y>10&&y<G-24)objs.push({t:'gw',x,y,by:y,r})}}
   nextX=x+step;if(nextX>=z.x1-v*.5)nextX=z.x1+v*1.25}
 function drawSteed(x,y){const b=S.b||'alm',f=Math.sin(last/90),bob=Math.sin(last/260)*2;y+=bob;
   if(b==='wueste'){const w=k=>Math.sin(last/160+k)*3;cx.fillStyle='#b8261b';cx.beginPath();cx.moveTo(x-44,y+4+w(0));cx.quadraticCurveTo(x-15,y-4+w(1),x,y+4+w(2));cx.quadraticCurveTo(x+20,y+10+w(3),x+46,y+w(4));cx.lineTo(x+44,y+11+w(4));cx.quadraticCurveTo(x+20,y+20+w(3),x,y+14+w(2));cx.quadraticCurveTo(x-15,y+6+w(1),x-44,y+14+w(0));cx.fill();cx.strokeStyle='#f6c445';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(x-40,y+9+w(0));cx.quadraticCurveTo(x-15,y+1+w(1),x,y+9+w(2));cx.quadraticCurveTo(x+20,y+15+w(3),x+42,y+5+w(4));cx.stroke();for(const k of [-46,48])for(let i=0;i<3;i++){cx.beginPath();cx.moveTo(x+k,y+4+i*4+w(k>0?4:0));cx.lineTo(x+k+(k>0?7:-7),y+5+i*4+w(k>0?4:0));cx.stroke()}return}
@@ -742,6 +744,11 @@ function drawStamp(){if(stampT<=0||state!=='play')return;const u=2.4-stampT,s=u<
   if(KAWAII){cx.fillStyle='#d7261e';rrect(-46,-46,92,92,10);cx.fill();cx.strokeStyle='#fff0d8';cx.lineWidth=3;rrect(-39,-39,78,78,6);cx.stroke();text('过关',0,-2,32,'#fff6e0');text('Stage '+stampE,0,26,17,'#ffe08a')}
   else{cx.fillStyle='rgba(255,250,240,.94)';rrect(-104,-34,208,68,14);cx.fill();cx.strokeStyle='#e6392a';cx.lineWidth=4;cx.stroke();cx.lineWidth=1.5;rrect(-97,-27,194,54,9);cx.stroke();cx.fillStyle='#e6392a';cx.textAlign='center';cx.font='800 17px "Baloo 2",system-ui,sans-serif';cx.fillText('Stage '+stampE,0,-7);cx.font='800 27px "Baloo 2",system-ui,sans-serif';cx.fillText('YOU DID IT!',0,19)}cx.restore()}
 function drawMahHud(y){if(mah<=0&&!(goat.sky>0))return;const L=mahW(),n=L.length;for(let i=0;i<n;i++){const x=W/2+(i-(n-1)/2)*24,on=i<mah||goat.sky>0;cx.fillStyle=on?(KAWAII?'#e6392a':'#ff7aa8'):'rgba(0,0,0,.35)';rrect(x-10,y-10,20,20,6);cx.fill();cx.globalAlpha=on?1:.55;text(L[i],x,y+5,14,'#ffffff');cx.globalAlpha=1}}
+// Welches Power-up passt gerade? Ball-Helfer kurz vor den Ballregen, Schutz und Hilfe in die Hindernisstrecke.
+// Flügel ab Etappe 3 (erste Plattform-Gruben), Zeitlupe erst ab Etappe 16, wenn das Tempo spürbar steigt, danach immer häufiger.
+const WINGPATS=new Set(['pit','rockPit','platPit','movPlat','bockPit','beamPit','geyPit','crumble','crumble2','stairs']);
+function pickPow(e,late,ride){const w=late?{mag:1,x2:1}:{shield:3,wing:e<2||ride?0:1+(themeOf(e)?themeOf(e).pats:NEW[e]).filter(p=>WINGPATS.has(p)).length,slow:e<15||ride?0:1+(e-15)/11};
+  if(Object.keys(w).some(k=>k!==lastPowK&&w[k]>0))delete w[lastPowK];let u=rnd()*Object.values(w).reduce((a,b)=>a+b,0);for(const k in w)if((u-=w[k])<0)return k;return'shield'}
 const BIRDPATS=new Set(['bird','birdHigh','flock','birdWave','bienen','bumerang','blume','ufo','wagen','kokos']);let lastChain=false;
 const mixPool=['bale','bale2','pit','bird','birdHigh','flock','rock','rocks','movPlat','gey','geyPit','bock','roll','stairs'];
 function gen(){
@@ -750,12 +757,12 @@ function gen(){
     if(x>=total-250){if(!objs.some(o=>o.t==='goal'))objs.push({t:'goal',x:total});nextX=1e12;break}
     if(rideZ&&x>=rideZ.x0&&x<rideZ.x1){const n1=objs.length;rideGen(x,etAt(x));for(let i=n1;i<objs.length;i++)objs[i].tier=etAt(x)<3?0:etAt(x)<10?1:etAt(x)<25?2:3;continue}
     const zo=zoneAt(x),e=zo.e,lvl=Math.min(1,e/30),n0=objs.length,sp=rnd(),bonusPh=zo.ph===2;let len;
-    const c5=Math.floor(e/5),ef=(x-course[e].start)/(course[e].end-course[e].start),full=(LV[e].dur||60)>=50;
-    if(full&&rideC!==c5&&e===(c5?c5*5+3:1)&&ef>.4&&ef<.55){rideC=c5;const v=speedAt(x);rideZ={x0:x+v*.75,x1:x+v*(c5?20.75:14.75),c:120};objs.push({t:'reit',x:rideZ.x0+6});nextX=rideZ.x0;continue}
-    if(!bonusPh&&goldE!==e&&ef>.16){goldE=e;objs.push({t:'gold',x:x+60,y:G-176});len=150}
-    else if(!bonusPh&&mahE!==e&&ef>.8){mahE=e;objs.push({t:'mah',x:x+50,y:G-148});len=130}
+    const c5=Math.floor(e/5),ef=(x-course[e].start)/(course[e].end-course[e].start),full=(LV[e].dur||60)>=50,rideE=full&&e===(c5?c5*5+3:1),rideSoon=rideE&&rideC!==c5;
+    if(rideSoon&&ef>.4&&ef<.55){rideC=c5;const v=speedAt(x);rideZ={x0:x+v*.75,x1:x+v*(c5?16+c5*.5:12.5),c:120};objs.push({t:'reit',x:rideZ.x0+6});nextX=rideZ.x0;continue}
+    if(!bonusPh&&goldE!==e&&ef>(rideE?.1:.16)){goldE=e;objs.push({t:'gold',x:x+60,y:G-176});len=150}
+    else if(!bonusPh&&mahE!==e&&ef>(rideE?.18:.62)){mahE=e;objs.push({t:'mah',x:x+50,y:G-148});len=130}
     else if(!bonusPh&&e%5===2&&discoE!==e&&x>course[e].start+(course[e].end-course[e].start)*.3){discoE=e;objs.push({t:'disco',x,y:G-118});len=80}
-    else if(!bonusPh&&x>2500&&x-lastPowX>Math.max(10000,speedAt(x)*40)&&sp<.05){const ks=Object.keys(POW).filter(k=>k!==lastPowK);const k=ks[Math.floor(rnd()*ks.length)];lastPowX=x;lastPowK=k;objs.push({t:'pow',x,y:G-112,k});len=60}
+    else if(!bonusPh&&(rideSoon&&e<9&&ef>.32&&powE!==e||x-lastPowX>speedAt(x)*42&&(ef>.78&&ef<.9&&sp<.2||ef>.34&&ef<.7&&sp<.12))){const k=rideSoon&&e<9?'shield':pickPow(e,ef>.7,rideSoon);powE=e;lastPowX=x;lastPowK=k;objs.push({t:'pow',x,y:G-112,k});len=60}
     else if(!bonusPh&&x>2200&&sp>.93){objs.push({t:'thief',x:x+40,y:G-158,f:0});len=160}
     else if(bonusPh)len=P.rain(x);
     else{const pool=[];for(let k=0;k<=Math.min(e,NEW.length-1);k++)pool.push(...NEW[k]);
@@ -960,13 +967,16 @@ function step(dt){
   }
   if(state==='won'){if(!still&&Math.random()<.6){const c=['#f6c445','#e6392a','#2f8fd8','#6bbf4e','#ff7aa8'];parts.push({x:Math.random()*W,y:-10,vx:(Math.random()-.5)*60,vy:60+Math.random()*80,t:3,g:30,c:c[Math.floor(Math.random()*5)],s:6})}return}
   if(state!=='play')return;
+  // Zeitlupe bremst die ganze Welt samt Ziege (Sprungweiten bleiben gleich) und läuft am Ende weich aus
+  const rt=dt,safe=goat.sky>0||rush>0;if(pw.slow>0&&!safe)dt*=1-.3*Math.min(1,pw.slow/.8);
   speed=speedAt(dist+GX);
-  const vel=speed*(rush>0?1.3:1)*(pw.slow>0?.7:1)*(goat.ice>0?1.22:1);lastDt=dt;
+  const vel=speed*(rush>0?1.3:1)*(goat.ice>0?1.22:1);lastDt=dt;
   dist+=vel*dt;
   if(rush>0){rush-=dt;bonus+=vel*dt/10;if(!still)trailG.push({x:dist+GX-16,y:G-goat.jo-46});if(trailG.length>16)trailG.shift();if(rush<=0){rush=0;meter=0;grace=1.3;trailG=[];say('Frenzy over')}}
   else trailG=[];
   if(grace>0)grace-=dt;
-  if(disco>0)disco-=dt;if(snackT>0)snackT-=dt;for(const k in pw)if(pw[k]>0){pw[k]-=dt;if(pw[k]<=0)say(POW[k].n+' over')}
+  if(disco>0)disco-=dt;if(snackT>0)snackT-=dt;// Was gerade nichts nützt, läuft nicht ab: Schutz, Zeitlupe und Flügel ruhen in Himmel und Rausch, Flügel auch beim Wolkenritt
+  for(const k in pw)if(pw[k]>0&&!(safe&&k!=='x2'&&!(k==='mag'&&rush<=0))&&!(k==='wing'&&goat.fly)){pw[k]-=rt;if(pw[k]<=0)say(POW[k].n+' over')}
   if(goat.flip>0){goat.flip+=dt*12;if(goat.flip>=6.283)goat.flip=0}
   gen();
   runT+=dt;fireworks(dt);if(goat.ice>0)goat.ice-=dt;if(goat.gum>0)goat.gum-=dt;
