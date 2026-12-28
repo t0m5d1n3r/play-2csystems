@@ -2024,7 +2024,7 @@ function drawHUD(){
   drawSnackCard();
   if(bannerT>0&&state==='play')text(banner,W/2,130,Math.min(38,Math.floor(W*1.75/banner.length)),'#f6c445');
   if(state==='ready'){cx.save();if(PORT)cx.translate(0,-Math.min(150,OY*.5));
-    if(KAWAII){text('咩咩冲鸭!',W/2,112,38,'#ff9ac2');text('GOAT 2027 · '+S.name,W/2,134,15,'#f6c445')}else{text('Year of the GOAT',W/2,112,38,'#fff6e0');text(S.name,W/2,134,15,'#f6c445')}
+    if(KAWAII){text('咩咩冲鸭!',W/2,112,38,'#ff9ac2');text(S.name,W/2,134,15,'#f6c445')}else{text('Year of the GOAT',W/2,112,38,'#fff6e0');text(S.name,W/2,134,15,'#f6c445')}
     text(cur.duel?'Duel track from a friend':cur.preview?'Preview of this season':cur.ev?'Live now: '+cur.ev.when:cur.next?'Next season: '+seasons.find(s=>s.id===cur.next.id).name+', from '+new Date(cur.next.from+'T12:00').toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric'}):'',W/2,156,17);
     text('Tap to start',W/2,188,34);text('Tap: small jump · Hold: big jump',W/2,214,15,'#f6c445');if(duel)text('Duel: your friend reached stage '+Math.min(60,duel.et)+' with '+nf(duel.sc)+' points. Beat that!',W/2,238,Math.min(17,Math.floor(W*1.6/56)),'#7ad3ff');else text(daily?'Daily Challenge: everyone runs the same track today':'60 stages to the finish. Can you make it?',W/2,238,17);cx.restore();drawReadyExtras()}
   if(state==='over'||state==='won')drawEnd();

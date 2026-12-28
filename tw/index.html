@@ -2032,8 +2032,8 @@ function drawHUD(){
   drawSnackCard();
   if(bannerT>0&&state==='play')text(banner,W/2,130,Math.min(38,Math.floor(W*1.75/banner.length)),'#f6c445');
   if(state==='ready'){cx.save();if(PORT)cx.translate(0,-Math.min(150,OY*.5));
-    if(KAWAII){text('羊氣沖天',W/2,112,38,'#ff9ac2');text(S.name,W/2,134,15,'#f6c445')}else text(S.name,W/2,112,30,'#f6c445');
-    text(cur.duel?'朋友的對決賽道':cur.preview?'本季預覽':cur.ev?'正在進行：'+cur.ev.when:cur.next?'下一季：'+seasons.find(s=>s.id===cur.next.id).name+'，開始於 '+new Date(cur.next.from+'T12:00').toLocaleDateString('zh-TW',{day:'numeric',month:'long',year:'numeric'}):'',W/2,KAWAII?156:140,17);
+    if(KAWAII){text('羊氣沖天',W/2,112,38,'#ff9ac2');text(S.name,W/2,134,15,'#f6c445')}else{text('Year of the GOAT',W/2,112,38,'#fff6e0');text(S.name,W/2,134,15,'#f6c445')}
+    text(cur.duel?'朋友的對決賽道':cur.preview?'本季預覽':cur.ev?'正在進行：'+cur.ev.when:cur.next?'下一季：'+seasons.find(s=>s.id===cur.next.id).name+'，開始於 '+new Date(cur.next.from+'T12:00').toLocaleDateString('zh-TW',{day:'numeric',month:'long',year:'numeric'}):'',W/2,156,17);
     text('點選開始',W/2,188,34);text('輕點：小跳 · 按住：大跳',W/2,214,15,'#f6c445');if(duel)text('對決：你的朋友到達了第 '+Math.min(60,duel.et)+' 關，得分 '+nf(duel.sc)+'。打敗他！',W/2,238,Math.min(17,Math.floor(W*1.6/56)),'#7ad3ff');else text(daily?'每日挑戰：今天大家跑同一條賽道':'60 關到終點。你能做到嗎？',W/2,238,17);cx.restore();drawReadyExtras()}
   if(state==='over'||state==='won')drawEnd();
   if(CG.busy){cx.fillStyle='rgba(30,12,36,.7)';cx.fillRect(0,-OY,W,VH);text('廣告 …',W/2,200,30,'#f6c445');text('馬上繼續',W/2,236,18)}
