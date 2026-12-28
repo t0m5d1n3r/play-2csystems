@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GOAT 2027</title>
+<title>Year of the GOAT</title>
 <link rel="icon" href="thumb.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <style>
@@ -67,13 +67,13 @@ button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:2px so
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="game" tabindex="0" aria-label="GOAT 2027 Spielfeld: Tippen oder Leertaste zum Springen, halten für einen hohen Sprung"></canvas></div>
+<div id="stage"><canvas id="game" tabindex="0" aria-label="Year of the GOAT Spielfeld: Tippen oder Leertaste zum Springen, halten für einen hohen Sprung"></canvas></div>
 <div id="adBanner" aria-label="Werbung"></div>
 <a id="getApp" hidden target="_blank" rel="noopener"></a>
 <button id="menuBtn" type="button" aria-label="Menü öffnen" aria-haspopup="dialog">☰</button>
 <div id="menu" hidden>
   <div class="box" role="dialog" aria-labelledby="mtitle">
-    <div class="row"><h2 id="mtitle">GOAT 2027</h2><button id="mclose" type="button">Weiter</button></div>
+    <div class="row"><h2 id="mtitle">Year of the GOAT</h2><button id="mclose" type="button">Weiter</button></div>
     <p class="stats">Bälle <b id="coins">0</b> · Rekord <span id="best">0</span> · Weiteste Etappe <span id="bestEt">0</span></p>
     <div class="grid"><button id="daily" type="button" aria-pressed="false">Tages-Challenge</button><button id="rank" type="button">Rangliste</button><button id="fs" type="button" hidden>Vollbild</button><button id="evshare" type="button" hidden>Neue Welt teilen</button></div>
     <h3>Skins</h3>
@@ -283,7 +283,7 @@ const save=()=>{try{localStorage.setItem('goat2027r',JSON.stringify(store))}catc
 
 let S,si,state,dist,speed,bonus,nb,objs,pits,nextX,goat,pressT,hold=false,parts,shake,msg,msgT,banner,bannerT,flash,overT,overMsg,dustT,streak,streakT,last=0,ac;
 
-let daily=false,rnd=Math.random,noUI=false;const GAME_NAME='GOAT 2027';
+let daily=false,rnd=Math.random,noUI=false;const GAME_NAME='Year of the GOAT';
 // Duell: jeder Lauf hat einen Seed. Der Teilen-Link enthält Seed, Welt und Ergebnis, damit Freunde exakt dieselbe Strecke laufen.
 const ART_URL='https://play.2csystems.de/';
 // Auf CrazyGames keine fremden Links: dort Einladungs-Link des SDK (führt zurück auf die CrazyGames-Seite des Spiels)
@@ -342,10 +342,10 @@ function shareText(){const won=state==='won',et=won?ETAPPEN:etAt(dist+GX)+1,mi=m
   let g='';for(let i=1;i<=et;i++){g+=won||i<et?'🟩':'🟥';if(i%10===0&&i<et)g+='\n'}if(won)g+='🏁';
   const ce=(CAUSE.find(k=>cause.includes(k[0]))||['','💥'])[1];
   const my=Math.round((dist+GX)/10),dl=duel?(duelPassed||won?'⚔️ Duell gewonnen: '+nf(Math.max(1,my-duel.d))+' m weiter als du!\n':(duel.d-my<=0?'⚔️ Gleichstand! Genau an derselben Stelle gescheitert wie du.\n':'⚔️ Duell verloren, nur '+nf(duel.d-my)+' m hinter dir. Revanche kommt!\n')):'';
-  return (KAWAII?'咩咩冲鸭! ':'')+'GOAT 2027 🐐'+(daily?' Tages-Challenge '+d.getDate()+'.'+(d.getMonth()+1)+'.':'')+'\n'+(won?'Alle '+ETAPPEN+' Etappen geschafft!':'Etappe '+et+'/'+ETAPPEN)+' · '+nf(score())+' Punkte'+(mi>=0?' '+em[mi]:'')+'\n'+g+'\n'+(won?'':ce+' '+cause+'\n')+dl+'Schlag mich auf genau derselben Strecke 👇\n'+duelLink()}
+  return (KAWAII?'咩咩冲鸭! ':'')+'Year of the GOAT 🐐'+(daily?' Tages-Challenge '+d.getDate()+'.'+(d.getMonth()+1)+'.':'')+'\n'+(won?'Alle '+ETAPPEN+' Etappen geschafft!':'Etappe '+et+'/'+ETAPPEN)+' · '+nf(score())+' Punkte'+(mi>=0?' '+em[mi]:'')+'\n'+g+'\n'+(won?'':ce+' '+cause+'\n')+dl+'Schlag mich auf genau derselben Strecke 👇\n'+duelLink()}
 function makeCard(){const c=document.createElement('canvas');c.width=800;c.height=800;const k=c.getContext('2d'),keep=cx;
   const g=k.createLinearGradient(0,0,0,800);g.addColorStop(0,'#e6392a');g.addColorStop(1,'#6a120c');k.fillStyle=g;k.fillRect(0,0,800,800);
-  cx=k;try{text('GOAT 2027',400,94,76,'#f6c445');
+  cx=k;try{text('Year of the GOAT',400,94,64,'#f6c445');
     const w=680,h=w*H/600,x=60,y=128;k.save();rrect(x,y,w,h,24);k.clip();if(snapOk)k.drawImage(snap,x,y,w,h);else{k.fillStyle='#3a0d07';k.fillRect(x,y,w,h)}k.restore();rrect(x,y,w,h,24);k.strokeStyle='#3a0d07';k.lineWidth=8;k.stroke();
     const won=state==='won',et=won?ETAPPEN:etAt(dist+GX)+1,mi=medalFor(won?61:et),tx=mi>=0?176:60;
     if(mi>=0)drawMedal(108,712,42,mi,false);
@@ -2024,8 +2024,8 @@ function drawHUD(){
   drawSnackCard();
   if(bannerT>0&&state==='play')text(banner,W/2,130,Math.min(38,Math.floor(W*1.75/banner.length)),'#f6c445');
   if(state==='ready'){cx.save();if(PORT)cx.translate(0,-Math.min(150,OY*.5));
-    if(KAWAII){text('咩咩冲鸭!',W/2,112,38,'#ff9ac2');text('GOAT 2027 · '+S.name,W/2,134,15,'#f6c445')}else text(S.name,W/2,112,30,'#f6c445');
-    text(cur.duel?'Duell-Strecke von einem Freund':cur.preview?'Vorschau dieser Saison':cur.ev?'Jetzt live: '+cur.ev.when:cur.next?'Nächste Saison: '+seasons.find(s=>s.id===cur.next.id).name+', ab '+new Date(cur.next.from+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}):'',W/2,KAWAII?156:140,17);
+    if(KAWAII){text('咩咩冲鸭!',W/2,112,38,'#ff9ac2');text(S.name,W/2,134,15,'#f6c445')}else{text('Year of the GOAT',W/2,112,38,'#fff6e0');text(S.name,W/2,134,15,'#f6c445')}
+    text(cur.duel?'Duell-Strecke von einem Freund':cur.preview?'Vorschau dieser Saison':cur.ev?'Jetzt live: '+cur.ev.when:cur.next?'Nächste Saison: '+seasons.find(s=>s.id===cur.next.id).name+', ab '+new Date(cur.next.from+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}):'',W/2,156,17);
     text('Tippen zum Start',W/2,188,34);text('Kurz tippen: kleiner Sprung · Halten: hoher Sprung',W/2,214,15,'#f6c445');if(duel)text('Duell: Dein Freund kam bis Etappe '+Math.min(60,duel.et)+' mit '+nf(duel.sc)+' Punkten. Schlag das!',W/2,238,Math.min(17,Math.floor(W*1.6/56)),'#7ad3ff');else text(daily?'Tages-Challenge: Heute laufen alle dieselbe Strecke':'60 Etappen bis zum Ziel. Schaffst du es?',W/2,238,17);cx.restore();drawReadyExtras()}
   if(state==='over'||state==='won')drawEnd();
   if(CG.busy){cx.fillStyle='rgba(30,12,36,.7)';cx.fillRect(0,-OY,W,VH);text('Werbung …',W/2,200,30,'#f6c445');text('Gleich geht es weiter',W/2,236,18)}
@@ -2227,7 +2227,7 @@ function repDraw(dt){repOn.t+=dt;const fps=11,n=repN,i=Math.min(n-1,Math.floor(r
   cx.imageSmoothingEnabled=true;cx.fillStyle='#1a0905';cx.fillRect(0,-OY,W,VH);if(repBuf[k])cx.drawImage(repBuf[k],0,0,BANDW(),H);
   cx.fillStyle='rgba(60,30,90,.18)';cx.fillRect(0,0,W,H);
   cx.fillStyle=Math.floor(last/400)%2?'#e6392a':'rgba(230,57,42,.3)';cx.beginPath();cx.arc(26,30,8,0,7);cx.fill();text('ZEITLUPE',42,38,20,'#fff6e0','left');
-  text(cause||'GOAT 2027',W/2,H-30,Math.min(26,Math.floor(760/Math.max(8,(cause||'').length))),'#ffd84a');text('Tippen zum Beenden',W-14,38,14,'#fff6e0','right');
+  text(cause||'Year of the GOAT',W/2,H-30,Math.min(26,Math.floor(760/Math.max(8,(cause||'').length))),'#ffd84a');text('Tippen zum Beenden',W-14,38,14,'#fff6e0','right');
   if(i>=n-1&&repOn.t>n/fps+1.2)repOn.t=0}
 function loop(t){
   const dt=Math.min(.033,(t-last)/1000||0);fpsWatch(t-last);last=t;
@@ -2314,7 +2314,7 @@ function start(data){
   addEventListener('keydown',e=>{if(!document.getElementById('panel').hidden||!shareEl.hidden||!annEl.hidden||!document.getElementById('gate').hidden||!document.getElementById('menu').hidden)return;if(e.code==='KeyT'&&(state==='over'||state==='won')&&performance.now()-overT>800){openShare();return}if(e.code==='KeyR'&&(state==='over'||state==='won')&&!repOn&&performance.now()-overT>800){repStart();return}if(e.code==='KeyP'&&state==='play'&&resumeT<=0){paused=true;return}if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat)press()}});
   addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp')release()});
   copyBtn.addEventListener('click',()=>{
-    const t='GOAT 2027: Rekord '+(store.best||0)+' Punkte'+(store.daily?.date===today()?', heute in der Tages-Challenge '+store.daily.best:'')+(store.country?' für '+cName(store.country):'')+'. Schaffst du mehr?';
+    const t='Year of the GOAT: Rekord '+(store.best||0)+' Punkte'+(store.daily?.date===today()?', heute in der Tages-Challenge '+store.daily.best:'')+(store.country?' für '+cName(store.country):'')+'. Schaffst du mehr?';
     Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>copyBtn.textContent='Kopiert',()=>copyBtn.textContent='Kopieren nicht möglich');
     setTimeout(()=>copyBtn.textContent='Ergebnis kopieren',1800);
   });
