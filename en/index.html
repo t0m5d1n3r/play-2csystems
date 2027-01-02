@@ -2599,5 +2599,11 @@ window.goatAudio=on=>{try{if(!ac)return;if(on){if(ac.state==='suspended'&&!adMut
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
+<!--tester-hinweis--><style>#tpill{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));z-index:4;padding:9px 16px;border-radius:24px;background:#f6c445;color:#3a0d07;font:800 15px system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap}#tpill[hidden]{display:none}#tgate{display:inline-block;background:#f6c445;color:#3a0d07;font-weight:800;text-decoration:none;padding:10px 18px;border-radius:12px;border:3px solid #3a0d07}</style>
+<script>(function(){if(window.GoatNative||!/(^|\.)2csystems\.de$|^localhost$/.test(location.hostname)||!/android/i.test(navigator.userAgent))return;
+var U="/tester/en/";fetch('/app.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){if(j["en"])return;start()}).catch(start);
+function start(){var a=document.createElement('a');a.id='tpill';a.href=U;a.textContent="🧪 Become a tester";a.setAttribute('aria-label',"Become a tester and play the full app early");document.body.appendChild(a);
+var cv=document.querySelector('canvas');if(cv)cv.addEventListener('pointerdown',function(){a.hidden=true},{once:true});
+var g=document.getElementById('gate');if(g)new MutationObserver(function(){if(!g.hidden&&!document.getElementById('tgate')){var r=g.querySelector('.row'),b=document.createElement('a');b.id='tgate';b.href=U;b.textContent="🧪 Sign up as a tester";if(r)r.insertBefore(b,r.firstChild)}}).observe(g,{attributes:true,attributeFilter:['hidden']})}})();</script>
 </body>
 </html>
